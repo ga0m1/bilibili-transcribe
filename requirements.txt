@@ -1,2 +1,4 @@
+# For manual install:  pip install -r requirements.txt
+# For package install:  pip install .    (reads pyproject.toml)
 faster-whisper>=1.0.0
 yt-dlp

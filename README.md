@@ -23,14 +23,41 @@
 
 ## 📦 Quick Start
 
-```bash
-# 1. Install
-pip install faster-whisper yt-dlp
+### 零安装（推荐）
 
-# 2. Transcribe (first run downloads the model ~1GB)
+安装 [uv](https://docs.astral.sh/uv/) 后，一行命令直接跑——自动下载依赖、模型、转录：
+
+```bash
+# 安装 uv（如果还没有）:
+# Windows:
+powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+# macOS / Linux:
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 然后直接转录：
+uvx --from git+https://github.com/ga0m1/bilibili-transcribe.git transcribe "https://www.bilibili.com/video/BV..."
+
+# 也支持本地运行：
+uvx --from git+https://github.com/ga0m1/bilibili-transcribe.git transcribe-server  # MCP server
+```
+
+首次运行会自动下载 Whisper 模型（~1GB），之后都在本地跑，无需联网。
+
+### 传统安装
+
+```bash
+# 1. 从 GitHub 安装
+pip install git+https://github.com/ga0m1/bilibili-transcribe.git
+
+# 或者克隆后本地安装
+git clone https://github.com/ga0m1/bilibili-transcribe.git
+cd bilibili-transcribe
+pip install -r requirements.txt
+
+# 2. 转录（首次运行下载模型 ~1GB）
 python transcribe.py "https://www.bilibili.com/video/BV..."
 
-# 3. Read the transcript
+# 3. 查看转录结果
 # Windows:
 type output\*.txt
 # macOS / Linux:
@@ -55,7 +82,7 @@ That's it! 🎉
 
 ```bash
 # Clone or download this repo
-git clone https://github.com/<your-username>/bilibili-transcribe.git
+git clone https://github.com/ga0m1/bilibili-transcribe.git
 cd bilibili-transcribe
 
 # Create virtual environment (recommended)
@@ -63,7 +90,10 @@ python -m venv venv
 source venv/bin/activate      # macOS/Linux
 venv\Scripts\activate         # Windows
 
-# Install dependencies
+# Option A: Install as a package (registers `transcribe` and `transcribe-server` commands)
+pip install .
+
+# Option B: Just install dependencies (use python transcribe.py to run)
 pip install -r requirements.txt
 
 # Test it
@@ -147,33 +177,63 @@ result = transcribe(Path("audio.m4a"), model_size="small", language="zh")
 
 ### MCP Server (for AI Agents)
 
-Register in your MCP config (`.mcp.json` for Claude Code, `mcpServers` for Cursor, etc.):
+**方式一：uvx 一行安装（推荐）**
 
-**macOS / Linux:**
+```json
+{
+  "mcpServers": {
+    "bilibili-transcribe": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/ga0m1/bilibili-transcribe.git", "transcribe-server"]
+    }
+  }
+}
+```
+
+`uvx` 会自动 clone 仓库、安装依赖、启动服务。首次启动下载模型可能需要 1-2 分钟。
+
+**方式二：手动安装**
+
+如果你已经 clone 了仓库并 `pip install .`，直接用已注册的命令：
+
 ```json
 {
   "mcpServers": {
     "bilibili-transcribe": {
       "command": "python",
-      "args": ["/path/to/transcribe_server.py"]
+      "args": ["-m", "transcribe_server"]
     }
   }
 }
 ```
 
-**Windows** (requires `cmd /c` wrapper; add CUDA PATH if needed):
+**方式三：传统路径**
+
+```json
+{
+  "mcpServers": {
+    "bilibili-transcribe": {
+      "command": "python",
+      "args": ["/absolute/path/to/transcribe_server.py"]
+    }
+  }
+}
+```
+
+**Windows 注意**：如果用 `cmd /c` 包装且需要 CUDA PATH：
+
 ```json
 {
   "mcpServers": {
     "bilibili-transcribe": {
       "command": "cmd",
-      "args": ["/c", "python /path/to/transcribe_server.py"]
+      "args": ["/c", "set PATH=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.x\\bin;%PATH% && python D:\\path\\to\\transcribe_server.py"]
     }
   }
 }
 ```
 
-Then any MCP-compatible AI agent can call `transcribe_video` automatically:
+注册后，任何 MCP 兼容的 AI 工具（Claude Code、Cursor、Continue 等）都能自动调用：
 
 ```
 You: "帮我看看这个视频讲了什么 https://www.bilibili.com/video/BV..."

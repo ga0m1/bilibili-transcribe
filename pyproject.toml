@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bilibili-transcribe"
+version = "0.1.0"
+description = "Local GPU video transcription — download Bilibili/YouTube videos and transcribe with faster-whisper. CLI, Python API, and MCP Server included."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "ga0m1"},
+]
+keywords = ["whisper", "transcription", "bilibili", "youtube", "gpu", "mcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "faster-whisper>=1.0.0",
+    "yt-dlp",
+]
+
+[project.scripts]
+transcribe = "transcribe:main"
+transcribe-server = "transcribe_server:main"
+
+[tool.setuptools]
+py-modules = ["transcribe", "transcribe_server"]

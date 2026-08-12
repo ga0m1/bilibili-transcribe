@@ -37,9 +37,13 @@ from pathlib import Path
 
 os.environ["PYTHONIOENCODING"] = "utf-8"
 
-# Import from the same directory
-sys.path.insert(0, str(Path(__file__).parent.absolute()))
-from transcribe import transcribe_url
+# Import from the same directory — works both as standalone script
+# and as an installed package (pip/uvx).
+try:
+    from transcribe import transcribe_url  # installed package mode
+except ImportError:
+    sys.path.insert(0, str(Path(__file__).parent.absolute()))
+    from transcribe import transcribe_url  # standalone script mode
 
 TOOLS = [
     {
@@ -75,7 +79,7 @@ TOOLS = [
 ]
 
 SERVER_NAME = "bilibili-transcribe"
-SERVER_VERSION = "1.0.0"
+SERVER_VERSION = "0.1.0"
 
 
 def _send(data: dict):
